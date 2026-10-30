@@ -119,9 +119,9 @@ export const generateStatementPDF = (data: any, stream: any) => {
   const cardW = (CONTENT_WIDTH - (cardGap * 2)) / 3;
   const cardH = 45;
 
-  drawCompactCard(MARGIN, contentY, cardW, cardH, "TOTAL BILLED", `Rs. ${totalBilled.toLocaleString()}`, COLORS.brandLight);
-  drawCompactCard(MARGIN + cardW + cardGap, contentY, cardW, cardH, "TOTAL PAID", `Rs. ${totalPaid.toLocaleString()}`, COLORS.success);
-  drawCompactCard(MARGIN + (cardW + cardGap) * 2, contentY, cardW, cardH, "BALANCE DUE", `Rs. ${balance.toLocaleString()}`, COLORS.danger);
+  drawCompactCard(MARGIN, contentY, cardW, cardH, "TOTAL BILLED", `Rs. ${totalBilled.toLocaleString()}`, COLORS.textMain);
+  drawCompactCard(MARGIN + cardW + cardGap, contentY, cardW, cardH, "TOTAL PAID", `Rs. ${totalPaid.toLocaleString()}`, COLORS.textMain);
+  drawCompactCard(MARGIN + (cardW + cardGap) * 2, contentY, cardW, cardH, "BALANCE DUE", `Rs. ${balance.toLocaleString()}`, COLORS.textMain);
 
   // --- PREMIUM TABLE SECTION ---
   // Pushed down to 255
@@ -219,8 +219,8 @@ export const generateStatementPDF = (data: any, stream: any) => {
     if (y > 770) {
       doc.addPage({ margin: 0 });
       y = 40;
-      doc.fillColor(COLORS.brand).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).fill();
-      doc.fillColor(COLORS.white).fontSize(8).font("Helvetica-Bold").text("CONTINUED STATEMENT...", colX.date, y + 6);
+      doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).stroke();
+      doc.fillColor(COLORS.textMain).fontSize(8).font("Helvetica-Bold").text("CONTINUED STATEMENT...", colX.date, y + 6);
       y += 24;
     }
   });
@@ -534,7 +534,7 @@ export const generateSingleRecordPDF = (data: any, stream: any) => {
   const balance = bill - paid;
 
   const drawRow = (label: string, value: string, isTotal = false) => {
-    doc.fillColor(isTotal ? COLORS.brand : COLORS.textMuted).fontSize(isTotal ? 12 : 9).font(isTotal ? "Helvetica-Bold" : "Helvetica").text(label, summaryX, y);
+    doc.fillColor(isTotal ? COLORS.textMain : COLORS.textMuted).fontSize(isTotal ? 12 : 9).font(isTotal ? "Helvetica-Bold" : "Helvetica").text(label, summaryX, y);
     doc.text(value, summaryX + 100, y, { align: "right", width: 100 });
     y += isTotal ? 25 : 18;
   };
@@ -545,7 +545,7 @@ export const generateSingleRecordPDF = (data: any, stream: any) => {
   y += 10;
   drawRow("Total Billed:", `Rs. ${bill.toLocaleString()}`, true);
   drawRow("Total Paid:", `Rs. ${paid.toLocaleString()}`);
-  doc.lineWidth(1).strokeColor(COLORS.brand).moveTo(summaryX, y).lineTo(summaryX + 200, y).stroke();
+  doc.lineWidth(1).strokeColor(COLORS.border).moveTo(summaryX, y).lineTo(summaryX + 200, y).stroke();
   y += 5;
   drawRow("BALANCE DUE:", `Rs. ${balance.toLocaleString()}`, true);
 
@@ -607,8 +607,8 @@ export const generateDoctorWorkDonePDF = (data: any, stream: any) => {
   };
 
   drawStat(MARGIN, "TOTAL PROCEDURES", totalCount.toString(), COLORS.textMain);
-  drawStat(MARGIN + cardW + 10, "TOTAL REVENUE", `Rs. ${totalBilled.toLocaleString()}`, COLORS.accent);
-  drawStat(MARGIN + (cardW + 10) * 2, "TOTAL COLLECTED", `Rs. ${totalPaid.toLocaleString()}`, COLORS.success);
+  drawStat(MARGIN + cardW + 10, "TOTAL REVENUE", `Rs. ${totalBilled.toLocaleString()}`, COLORS.textMain);
+  drawStat(MARGIN + (cardW + 10) * 2, "TOTAL COLLECTED", `Rs. ${totalPaid.toLocaleString()}`, COLORS.textMain);
 
   // --- DATA TABLE ---
   y += 75;
@@ -655,7 +655,7 @@ export const generateDoctorWorkDonePDF = (data: any, stream: any) => {
     if (y > 750) {
       doc.addPage({ margin: 0 });
       y = 40;
-      doc.fillColor(COLORS.brandLight).rect(MARGIN, y, CONTENT_WIDTH, 1).fill();
+      doc.lineWidth(0.5).strokeColor(COLORS.border).moveTo(MARGIN, y).lineTo(MARGIN + CONTENT_WIDTH, y).stroke();
       y += 10;
     }
   });
@@ -697,8 +697,8 @@ export const generateAccountabilityPDF = (data: any, stream: any) => {
   const CONTENT_WIDTH = PAGE_WIDTH - (MARGIN * 2);
 
   // --- HEADER ---
-  doc.rect(0, 0, PAGE_WIDTH, 120).fill(COLORS.brand);
-  doc.fillColor(COLORS.white).font("Helvetica-Bold").fontSize(18).text("COMMISSION LEDGER & PAYOUTS", MARGIN, 35);
+  doc.lineWidth(1).strokeColor(COLORS.border).moveTo(MARGIN, 95).lineTo(MARGIN + CONTENT_WIDTH, 95).stroke();
+  doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(18).text("COMMISSION LEDGER & PAYOUTS", MARGIN, 35);
   doc.fontSize(10).opacity(0.8).font("Helvetica").text(`Generated on: ${moment().format('DD/MM/YYYY')}`, MARGIN, 60);
 
   // Doctor & Clinic Info
@@ -720,8 +720,8 @@ export const generateAccountabilityPDF = (data: any, stream: any) => {
   };
 
   drawStat(MARGIN, "TOTAL EARNED", `Rs. ${totalShare.toLocaleString()}`, COLORS.textMain);
-  drawStat(MARGIN + cardW + 10, "TOTAL PAID", `Rs. ${totalPaid.toLocaleString()}`, COLORS.success);
-  drawStat(MARGIN + (cardW + 10) * 2, "TOTAL PENDING", `Rs. ${totalPending.toLocaleString()}`, COLORS.orange);
+  drawStat(MARGIN + cardW + 10, "TOTAL PAID", `Rs. ${totalPaid.toLocaleString()}`, COLORS.textMain);
+  drawStat(MARGIN + (cardW + 10) * 2, "TOTAL PENDING", `Rs. ${totalPending.toLocaleString()}`, COLORS.textMain);
 
   // --- DATA TABLE ---
   y += 75;
@@ -729,8 +729,9 @@ export const generateAccountabilityPDF = (data: any, stream: any) => {
   const rowH = 24;
   const colX = { date: MARGIN + 10, patient: MARGIN + 80, treatment: MARGIN + 210, bill: MARGIN + 360, share: MARGIN + 430, status: MARGIN + 500 };
 
-  doc.fillColor(COLORS.brandLight).roundedRect(MARGIN, y, CONTENT_WIDTH, tableHeaderH, 4).fill();
-  doc.fillColor(COLORS.white).fontSize(8).font("Helvetica-Bold")
+  doc.fillColor(COLORS.bgLight).roundedRect(MARGIN, y, CONTENT_WIDTH, tableHeaderH, 4).fill();
+  doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, y, CONTENT_WIDTH, tableHeaderH, 4).stroke();
+  doc.fillColor(COLORS.textMain).fontSize(8).font("Helvetica-Bold")
     .text("DATE", colX.date, y + 8)
     .text("PATIENT", colX.patient, y + 8)
     .text("TREATMENT", colX.treatment, y + 8)
@@ -1058,7 +1059,7 @@ export const generateWorkDoneReportPDF = (data: any, stream: any) => {
     }
     doc.lineWidth(0.5).strokeColor(COLORS.border).moveTo(MARGIN, y).lineTo(PAGE_WIDTH - MARGIN, y).stroke();
     y += 15;
-    doc.fillColor(COLORS.brand).font("Helvetica-Bold").fontSize(10).text(`NEXT APPOINTMENT (${validAppts.length}): `, MARGIN, y);
+    doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(10).text(`NEXT APPOINTMENT (${validAppts.length}): `, MARGIN, y);
     y += 18;
     validAppts.forEach((apptStr: string) => {
       doc.fillColor(COLORS.textMain).font("Helvetica-Bold").text(`• ${apptStr}`, MARGIN + 10, y);
@@ -1319,7 +1320,7 @@ export const generateFilteredWorkDoneReportPDF = (data: any, stream: any) => {
     }
     doc.lineWidth(0.5).strokeColor(COLORS.border).moveTo(MARGIN, y).lineTo(PAGE_WIDTH - MARGIN, y).stroke();
     y += 15;
-    doc.fillColor(COLORS.brand).font("Helvetica-Bold").fontSize(10).text(`NEXT APPOINTMENT (${validAppts.length}): `, MARGIN, y);
+    doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(10).text(`NEXT APPOINTMENT (${validAppts.length}): `, MARGIN, y);
     y += 18;
     validAppts.forEach((apptStr: string) => {
       doc.fillColor(COLORS.textMain).font("Helvetica-Bold").text(`• ${apptStr}`, MARGIN + 10, y);
@@ -1503,7 +1504,7 @@ export const generateDailyWorkDoneReportPDF = (data: any, stream: any) => {
     }
     doc.lineWidth(0.5).strokeColor(COLORS.border).moveTo(MARGIN, y).lineTo(PAGE_WIDTH - MARGIN, y).stroke();
     y += 15;
-    doc.fillColor(COLORS.brand).font("Helvetica-Bold").fontSize(10).text(`NEXT APPOINTMENT (${validAppts.length}): `, MARGIN, y);
+    doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(10).text(`NEXT APPOINTMENT (${validAppts.length}): `, MARGIN, y);
     y += 18;
     validAppts.forEach((apptStr: string) => {
       doc.fillColor(COLORS.textMain).font("Helvetica-Bold").text(`• ${apptStr}`, MARGIN + 10, y);
@@ -1700,8 +1701,8 @@ export const generateTableDataPDF = (data: any, stream: any) => {
     if (y > 770 && rowCount < records.length) {
       doc.addPage({ margin: 0 });
       y = 40;
-      doc.fillColor(COLORS.brand).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).fill();
-      doc.fillColor(COLORS.white).fontSize(8).font("Helvetica-Bold").text("CONTINUED...", colX.date, y + 6);
+      doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).stroke();
+      doc.fillColor(COLORS.textMain).fontSize(8).font("Helvetica-Bold").text("CONTINUED...", colX.date, y + 6);
       y += 24;
     }
   });
@@ -1892,8 +1893,8 @@ export const generateGlobalTableDataPDF = (data: any, stream: any) => {
     if (y > 770 && rowCount < records.length) {
       doc.addPage({ margin: 0 });
       y = 40;
-      doc.fillColor(COLORS.brand).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).fill();
-      doc.fillColor(COLORS.white).fontSize(8).font("Helvetica-Bold").text("CONTINUED...", colX.date, y + 6);
+      doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).stroke();
+      doc.fillColor(COLORS.textMain).fontSize(8).font("Helvetica-Bold").text("CONTINUED...", colX.date, y + 6);
       y += 24;
     }
   });
@@ -1956,7 +1957,7 @@ export const generateTreatmentTableDataPDF = (data: any, stream: any) => {
 
   // Clinic Info (Left Side)
   doc
-    .fillColor(COLORS.brand)
+    .fillColor(COLORS.textMain)
     .font("Helvetica-Bold")
     .fontSize(22)
     .text(clinic?.company_name?.toUpperCase() || "DENTAL CLINIC", MARGIN, 25);
@@ -1980,7 +1981,7 @@ export const generateTreatmentTableDataPDF = (data: any, stream: any) => {
 
   const rightAlignX = PAGE_WIDTH - MARGIN - 250;
   doc
-    .fillColor(COLORS.brand)
+    .fillColor(COLORS.textMain)
     .font("Helvetica-Bold")
     .fontSize(13)
     .text("TREATMENT REPORT", rightAlignX, 25, { align: "right", width: 250 })
@@ -2164,7 +2165,7 @@ export const generateGlobalAccountabilityPDF = (data: any, stream: any, selected
   const headerHeight = 85;
 
   doc
-    .fillColor(COLORS.brand)
+    .fillColor(COLORS.textMain)
     .font("Helvetica-Bold")
     .fontSize(20)
     .text("Account Report", MARGIN, 25);
@@ -2184,7 +2185,7 @@ export const generateGlobalAccountabilityPDF = (data: any, stream: any, selected
   const pdfTotalDue = uniqueRecords.reduce((sum: number, r: any) => sum + Math.max(0, r.balanceDue || 0), 0);
 
   doc
-    .fillColor(COLORS.brand)
+    .fillColor(COLORS.textMain)
     .font("Helvetica-Bold")
     .fontSize(13)
     .text("SUMMARY", rightAlignX, 25, { align: "right", width: 250 })
@@ -2238,11 +2239,12 @@ export const generateGlobalAccountabilityPDF = (data: any, stream: any, selected
   const headerH = 26;
 
   doc.save();
-  doc.fillColor(COLORS.brand).roundedRect(MARGIN, tableTop, CONTENT_WIDTH, headerH, 6).fill();
+  doc.fillColor(COLORS.zebra).roundedRect(MARGIN, tableTop, CONTENT_WIDTH, headerH, 4).fill();
+  doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, tableTop, CONTENT_WIDTH, headerH, 4).stroke();
 
-  doc.fillColor(COLORS.white).font("Helvetica-Bold").fontSize(6);
+  doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(6);
   columnsToRender.forEach(c => {
-    doc.text(c.label, colX[c.key], tableTop + 8);
+    doc.text(c.label, colX[c.key], tableTop + 9);
   });
   doc.restore();
 
@@ -2257,10 +2259,11 @@ export const generateGlobalAccountabilityPDF = (data: any, stream: any, selected
 
   const drawHeaders = (currentY: number) => {
     doc.save();
-    doc.fillColor(COLORS.brand).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 6).fill();
-    doc.fillColor(COLORS.white).font("Helvetica-Bold").fontSize(6);
+    doc.fillColor(COLORS.zebra).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 4).fill();
+    doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 4).stroke();
+    doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(6);
     columnsToRender.forEach(c => {
-      doc.text(c.label, colX[c.key], currentY + 8);
+      doc.text(c.label, colX[c.key], currentY + 9);
     });
     doc.restore();
   };
@@ -2371,8 +2374,11 @@ export const generateGlobalAccountabilityPDF = (data: any, stream: any, selected
     y += headerH + 5;
   }
 
-  doc.save().fillColor(COLORS.brand).rect(MARGIN, y, CONTENT_WIDTH, 24).fill().restore();
-  doc.fillColor(COLORS.white).font("Helvetica-Bold").fontSize(7);
+  doc.save();
+  doc.fillColor(COLORS.zebra).rect(MARGIN, y, CONTENT_WIDTH, 24).fill();
+  doc.lineWidth(0.5).strokeColor(COLORS.border).rect(MARGIN, y, CONTENT_WIDTH, 24).stroke();
+  doc.restore();
+  doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(7);
 
   // Use the first available column for the label
   const firstColX = colX.date || colX.patient || MARGIN + 10;
@@ -2399,8 +2405,7 @@ export const generateGlobalAccountabilityPDF = (data: any, stream: any, selected
   const pages = doc.bufferedPageRange();
   for (let i = 0; i < pages.count; i++) {
     doc.switchToPage(i);
-    doc.fillColor(COLORS.white).rect(0, 0, PAGE_WIDTH, 15).fill(COLORS.brand);
-    doc.rect(0, PAGE_HEIGHT - 15, PAGE_WIDTH, 15).fill(COLORS.brand);
+    // Removed top and bottom blue accent bars for a clean print
   }
 
   doc.end();
@@ -2436,7 +2441,7 @@ export const generateLegacyWorkCompPDF = (data: any[], stream: any, fromDate?: s
   const headerHeight = 85;
 
   doc
-    .fillColor(COLORS.brand)
+    .fillColor(COLORS.textMain)
     .font("Helvetica-Bold")
     .fontSize(20)
     .text("Historical Work Done", MARGIN, 25);
@@ -2479,8 +2484,9 @@ export const generateLegacyWorkCompPDF = (data: any[], stream: any, fromDate?: s
 
   const drawHeaders = (currentY: number) => {
     doc.save();
-    doc.fillColor(COLORS.brand).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 6).fill();
-    doc.fillColor(COLORS.white).font("Helvetica-Bold").fontSize(8);
+    doc.fillColor(COLORS.bgLight).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 6).fill();
+    doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 6).stroke();
+    doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(8);
     allColumns.forEach(c => {
       doc.text(c.label, colX[c.key], currentY + 8);
     });
@@ -2527,8 +2533,8 @@ export const generateLegacyWorkCompPDF = (data: any[], stream: any, fromDate?: s
 
     doc.save();
     const stageY = y + (currentDynamicRowH / 2) - 6;
-    doc.fillColor(COLORS.brand).roundedRect(colX.stage, stageY, 25, 12, 3).fill();
-    doc.fillColor(COLORS.white).fontSize(6).font("Helvetica-Bold").text((row.treat_stage || "-"), colX.stage, stageY + 4, { width: 25, align: "center" });
+    doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(colX.stage, stageY, 25, 12, 3).stroke();
+    doc.fillColor(COLORS.textMain).fontSize(6).font("Helvetica-Bold").text((row.treat_stage || "-"), colX.stage, stageY + 4, { width: 25, align: "center" });
     doc.restore();
 
     y += currentDynamicRowH;
@@ -2548,8 +2554,6 @@ export const generateLegacyWorkCompPDF = (data: any[], stream: any, fromDate?: s
   const pages = doc.bufferedPageRange();
   for (let i = 0; i < pages.count; i++) {
     doc.switchToPage(i);
-    doc.fillColor(COLORS.white).rect(0, 0, PAGE_WIDTH, 15).fill(COLORS.brand);
-    doc.rect(0, PAGE_HEIGHT - 15, PAGE_WIDTH, 15).fill(COLORS.brand);
   }
 
   doc.end();
@@ -2557,7 +2561,7 @@ export const generateLegacyWorkCompPDF = (data: any[], stream: any, fromDate?: s
 
 const createLegacyPDFHeader = (doc: any, title: string, dataLength: number, PAGE_WIDTH: number, MARGIN: number, COLORS: any, moment: any) => {
   doc
-    .fillColor(COLORS.brand)
+    .fillColor(COLORS.textMain)
     .font("Helvetica-Bold")
     .fontSize(20)
     .text(title, MARGIN, 25);
@@ -2592,8 +2596,9 @@ const renderLegacyTable = (doc: any, data: any[], allColumns: any[], rowRenderer
 
   const drawHeaders = (currentY: number) => {
     doc.save();
-    doc.fillColor(COLORS.brand).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 6).fill();
-    doc.fillColor(COLORS.white).font("Helvetica-Bold").fontSize(8);
+    doc.fillColor(COLORS.bgLight).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 6).fill();
+    doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, currentY, CONTENT_WIDTH, headerH, 6).stroke();
+    doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(8);
     allColumns.forEach(c => {
       doc.text(c.label, colX[c.key], currentY + 8);
     });
@@ -2648,8 +2653,6 @@ const renderLegacyTable = (doc: any, data: any[], allColumns: any[], rowRenderer
   const pages = doc.bufferedPageRange();
   for (let i = 0; i < pages.count; i++) {
     doc.switchToPage(i);
-    doc.fillColor(COLORS.white).rect(0, 0, PAGE_WIDTH, 15).fill(COLORS.brand);
-    doc.rect(0, PAGE_HEIGHT - 15, PAGE_WIDTH, 15).fill(COLORS.brand);
   }
 };
 
@@ -2752,8 +2755,8 @@ export const generateLegacyWorkFeePDF = (data: any[], stream: any, fromDate?: st
 
     // Stage logic
     const stageY = y + (h / 2) - 6;
-    doc.fillColor(COLORS.brand).roundedRect(colX.stage, stageY, 25, 12, 3).fill();
-    doc.fillColor(COLORS.white).font("Helvetica-Bold").fontSize(7).text(row.treat_stage || "-", colX.stage, stageY + 3, { width: 25, align: "center" });
+    doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(colX.stage, stageY, 25, 12, 3).stroke();
+    doc.fillColor(COLORS.textMain).font("Helvetica-Bold").fontSize(7).text(row.treat_stage || "-", colX.stage, stageY + 3, { width: 25, align: "center" });
   };
 
   renderLegacyTable(doc, data, allColumns, rowRenderer, LEGACY_COLORS, 595.28, 841.89, 20, 555.28);
@@ -2958,11 +2961,11 @@ export const generateGlobalTreatmentTableDataPDF = (data: any, stream: any) => {
   const MARGIN = 20;
   const CONTENT_WIDTH = PAGE_WIDTH - (MARGIN * 2);
 
-  const headerHeight = 110;
-  doc.rect(0, 0, PAGE_WIDTH, headerHeight).fill(COLORS.brand);
+  const headerHeight = 90;
+  doc.lineWidth(1).strokeColor(COLORS.border).moveTo(MARGIN, headerHeight).lineTo(MARGIN + CONTENT_WIDTH, headerHeight).stroke();
 
   doc
-    .fillColor(COLORS.white)
+    .fillColor(COLORS.textMain)
     .font("Helvetica-Bold")
     .fontSize(20)
     .text(clinic?.company_name?.toUpperCase() || "DENTAL CLINIC", MARGIN, 25)
@@ -2974,7 +2977,7 @@ export const generateGlobalTreatmentTableDataPDF = (data: any, stream: any) => {
   const rightAlignX = PAGE_WIDTH - MARGIN - 250;
 
   doc
-    .fillColor(COLORS.white)
+    .fillColor(COLORS.textMain)
     .font("Helvetica-Bold")
     .fontSize(13)
     .text("GLOBAL TREATMENT REPORT", rightAlignX, 25, { align: "right", width: 250 })
@@ -2983,14 +2986,15 @@ export const generateGlobalTreatmentTableDataPDF = (data: any, stream: any) => {
     .text("ALL PATIENTS", rightAlignX, 48, { align: "right", width: 250 })
     .fontSize(8.5)
     .font("Helvetica")
-    .text(`Generated On: ${moment().format('DD/MM/YYYY')}`, rightAlignX, 96, { align: "right", width: 250 });
+    .text(`Generated On: ${moment().format('DD/MM/YYYY')}`, rightAlignX, 65, { align: "right", width: 250 });
 
-  const tableTop = 135;
+  const tableTop = 115;
   const rowH = 28;
   const headerH = 26;
 
   doc.save();
-  doc.fillColor(COLORS.brand).roundedRect(MARGIN, tableTop, CONTENT_WIDTH, headerH, 6).fill();
+  doc.fillColor(COLORS.bgLight).roundedRect(MARGIN, tableTop, CONTENT_WIDTH, headerH, 6).fill();
+  doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, tableTop, CONTENT_WIDTH, headerH, 6).stroke();
 
   const colX = {
     date: MARGIN + 10,
@@ -3002,7 +3006,7 @@ export const generateGlobalTreatmentTableDataPDF = (data: any, stream: any) => {
   };
 
   doc
-    .fillColor(COLORS.white)
+    .fillColor(COLORS.textMain)
     .fontSize(8)
     .font("Helvetica-Bold")
     .text("DATE", colX.date, tableTop + 9)
@@ -3061,8 +3065,8 @@ export const generateGlobalTreatmentTableDataPDF = (data: any, stream: any) => {
     if (y > 770 && rowCount < records.length) {
       doc.addPage({ margin: 0 });
       y = 40;
-      doc.fillColor(COLORS.brand).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).fill();
-      doc.fillColor(COLORS.white).fontSize(8).font("Helvetica-Bold").text("CONTINUED...", colX.date, y + 6);
+      doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).stroke();
+      doc.fillColor(COLORS.textMain).fontSize(8).font("Helvetica-Bold").text("CONTINUED...", colX.date, y + 6);
       y += 24;
     }
   });
