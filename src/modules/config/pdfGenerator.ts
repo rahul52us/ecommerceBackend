@@ -164,25 +164,42 @@ export const generateStatementPDF = (data: any, stream: any) => {
   let rowCount = 0;
 
   records.forEach((record: any) => {
-    // Zebra Striping
-    if (rowCount % 2 !== 0) {
-      doc.fillColor(COLORS.zebra).rect(MARGIN, y, CONTENT_WIDTH, rowH).fill();
-    }
-
-    // Bottom Border
-    doc.lineWidth(0.2).strokeColor(COLORS.border).moveTo(MARGIN, y + rowH).lineTo(MARGIN + CONTENT_WIDTH, y + rowH).stroke();
-
     const date = moment(record.createdAt).format('DD/MM/YYYY');
     const receiptNo = (record.paymentHistory || [])
       .map((p: any) => p.receiptNumber)
       .filter(Boolean)
       .join(", ") || "-";
-    const treatment = (record.treatment as any)?.treatmentName || record.workDoneNote || record.treatmentCode || "General Procedure";
+    const treatment = (record.treatment as any)?.treatmentPlan || (record.treatment as any)?.treatmentName || record.workDoneNote || record.treatmentCode || "General Procedure";
     const toothStr = record.tooth || "N/A";
     const doctor = (record.doctor as any)?.name || "N/A";
     const bill = record.amount - (record.discount || 0);
     const paid = record.receivedAmount || 0;
     const isSettled = paid >= bill;
+
+    // Calculate dynamic row height based on text content
+    doc.font("Helvetica").fontSize(8);
+    let maxH = 12;
+    maxH = Math.max(maxH, doc.heightOfString(treatment, { width: 135 }));
+    maxH = Math.max(maxH, doc.heightOfString(doctor, { width: 85 }));
+    maxH = Math.max(maxH, doc.heightOfString(receiptNo, { width: 55 }));
+    const currentDynamicRowH = Math.max(28, maxH + 16);
+
+    // New Page Logic check before rendering row
+    if (y + currentDynamicRowH > 770) {
+      doc.addPage({ margin: 0 });
+      y = 40;
+      doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).stroke();
+      doc.fillColor(COLORS.textMain).fontSize(8).font("Helvetica-Bold").text("CONTINUED STATEMENT...", colX.date, y + 6);
+      y += 24;
+    }
+
+    // Zebra Striping
+    if (rowCount % 2 !== 0) {
+      doc.fillColor(COLORS.zebra).rect(MARGIN, y, CONTENT_WIDTH, currentDynamicRowH).fill();
+    }
+
+    // Bottom Border
+    doc.lineWidth(0.2).strokeColor(COLORS.border).moveTo(MARGIN, y + currentDynamicRowH).lineTo(MARGIN + CONTENT_WIDTH, y + currentDynamicRowH).stroke();
 
     // Data Row
     doc
@@ -191,11 +208,11 @@ export const generateStatementPDF = (data: any, stream: any) => {
       .font("Helvetica-Bold")
       .text(date, colX.date, y + 9)
       .font("Helvetica")
-      .text(receiptNo, colX.receipt, y + 9, { width: 55, height: 12, ellipsis: true })
-      .text(toothStr, colX.tooth, y + 9, { width: 30, height: 12, ellipsis: true })
-      .text(treatment, colX.treatment, y + 9, { width: 135, height: 12, ellipsis: true })
+      .text(receiptNo, colX.receipt, y + 9, { width: 55 })
+      .text(toothStr, colX.tooth, y + 9, { width: 30 })
+      .text(treatment, colX.treatment, y + 9, { width: 135 })
       .fillColor(COLORS.textMuted)
-      .text(doctor, colX.doctor, y + 9, { width: 85, height: 12, ellipsis: true })
+      .text(doctor, colX.doctor, y + 9, { width: 85 })
       .fillColor(COLORS.textMain)
       .font("Helvetica-Bold")
       .text(bill.toLocaleString(), colX.fees, y + 9, { width: 50, align: "right" })
@@ -205,24 +222,15 @@ export const generateStatementPDF = (data: any, stream: any) => {
     const badgeW = 40;
     const badgeH = 13;
     const badgeX = colX.status + (45 - badgeW) / 2;
-    const badgeY = y + 7.5;
+    const badgeY = y + (currentDynamicRowH - badgeH) / 2;
 
     doc.save();
     doc.fillColor(isSettled ? COLORS.success : COLORS.danger).roundedRect(badgeX, badgeY, badgeW, badgeH, 3).fill();
     doc.fillColor(COLORS.white).fontSize(6).font("Helvetica-Bold").text(isSettled ? "SETTLED" : "DUE", badgeX, badgeY + 4, { width: badgeW, align: "center" });
     doc.restore();
 
-    y += rowH;
+    y += currentDynamicRowH;
     rowCount++;
-
-    // New Page Logic
-    if (y > 770) {
-      doc.addPage({ margin: 0 });
-      y = 40;
-      doc.lineWidth(0.5).strokeColor(COLORS.border).roundedRect(MARGIN, y, CONTENT_WIDTH, 20, 4).stroke();
-      doc.fillColor(COLORS.textMain).fontSize(8).font("Helvetica-Bold").text("CONTINUED STATEMENT...", colX.date, y + 6);
-      y += 24;
-    }
   });
 
   // --- FOOTER ---

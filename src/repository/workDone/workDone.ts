@@ -397,6 +397,7 @@ export const getPatientStatementData = async (query: any) => {
       .sort({ createdAt: -1 })
       .populate("doctor", "name")
       .populate("examiningDoctor", "name")
+      .populate("treatment", "treatmentPlan")
       .populate("paymentHistory");
 
     let filteredRecords = records;
