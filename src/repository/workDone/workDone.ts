@@ -584,6 +584,20 @@ export const getPatientFinancialStats = async (query: any) => {
     if (companyId) matchStage.company = companyId;
     if (docId && doctorId !== 'all') matchStage.doctor = docId;
 
+    if (query.fromDate || query.toDate) {
+      matchStage.createdAt = {};
+      if (query.fromDate) {
+        const start = new Date(query.fromDate);
+        start.setHours(0, 0, 0, 0);
+        matchStage.createdAt.$gte = start;
+      }
+      if (query.toDate) {
+        const end = new Date(query.toDate);
+        end.setHours(23, 59, 59, 999);
+        matchStage.createdAt.$lte = end;
+      }
+    }
+
     const stats = await WorkDoneSchema.aggregate([
       { $match: matchStage },
       {
