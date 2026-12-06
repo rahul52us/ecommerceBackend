@@ -294,7 +294,19 @@ export const assignSittingNo = async (data: any) => {
       };
     }
 
-    treatment.sittingNo = Number(sittingNo);
+    const rawSitting = String(sittingNo).trim();
+    if (rawSitting === "") {
+      treatment.sittingNo = null;
+    } else if (rawSitting.includes(",")) {
+      const normalized = rawSitting
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s) => s !== "" && !isNaN(Number(s)))
+        .join(", ");
+      treatment.sittingNo = normalized || rawSitting;
+    } else {
+      treatment.sittingNo = !isNaN(Number(rawSitting)) ? Number(rawSitting) : rawSitting;
+    }
     if (treatment.status && treatment.status !== treatment.status.toLowerCase()) {
       treatment.status = treatment.status.toLowerCase();
     }
@@ -354,7 +366,10 @@ export const getToothTreatments = async (query: any) => {
     if (sittingNo && sittingNo !== 'undefined') {
       const sittings = String(sittingNo).split(',').map(s => Number(s.trim())).filter(s => !isNaN(s));
       if (sittings.length > 0) {
-        matchStage.sittingNo = { $in: sittings };
+        matchStage.$or = [
+          { sittingNo: { $in: sittings } },
+          ...sittings.map(s => ({ sittingNo: { $regex: new RegExp(`(^|[,\\s])${s}($|[,\\s])`) } })),
+        ];
         matchStage.status = { $in: [/^pending$/i, /^incomplete$/i] };
       }
     }
@@ -383,7 +398,6 @@ export const getToothTreatments = async (query: any) => {
       // Logic moved to specialized getTodayToothTreatments function
     }
 
-    console.log("FINAL MATCH STAGE:", matchStage);
 
     const pipeline: any[] = [
       { $match: matchStage },
@@ -952,7 +966,10 @@ export const getTreatmentsBySitting = async (query: any) => {
     if (sittingNo && sittingNo !== 'undefined') {
       const sittings = String(sittingNo).split(',').map(s => Number(s.trim())).filter(s => !isNaN(s));
       if (sittings.length > 0) {
-        matchStage.sittingNo = { $in: sittings };
+        matchStage.$or = [
+          { sittingNo: { $in: sittings } },
+          ...sittings.map(s => ({ sittingNo: { $regex: new RegExp(`(^|[,\\s])${s}($|[,\\s])`) } })),
+        ];
         matchStage.status = { $in: [/^pending$/i, /^incomplete$/i] };
       }
     }

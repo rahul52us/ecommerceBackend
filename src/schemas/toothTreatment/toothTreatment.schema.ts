@@ -110,7 +110,7 @@ const ToothTreatmentSchema = new Schema(
       default: true,
     },
     sittingNo: {
-      type: Number,
+      type: mongoose.Schema.Types.Mixed,
       index: true,
     },
     deletedAt: {
